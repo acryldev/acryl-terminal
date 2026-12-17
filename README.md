@@ -2,7 +2,7 @@
 
 The ACRYL terminal coding agent (`acryl-cli`) and the earlier ACRYL browser surface (`acryl-web`), with the container image that serves the browser surface.
 
-**The main entry to ACRYL is now ACRYL Control Center: run `npx acryl`.** It opens in this terminal, in a window (`--gui`) or in the browser (`--web`), and it opens this terminal agent for you when you ask for it (`acryl ade --tui`). This repository is where that agent and the earlier browser surface are built and released.
+**The main entry to ACRYL is now ACRYL Control Center: run `npx acryl` (or `acryl` after `brew install acryl` on macOS or Linux; [Homebrew formula](https://formulae.brew.sh/formula/acryl), `brew upgrade acryl` updates it).** It opens in this terminal, in a window (`--gui`) or in the browser (`--web`), and it opens this terminal agent for you when you ask for it (`acryl ade --tui`). This repository is where that agent and the earlier browser surface are built and released.
 
 ## What is here
 
@@ -15,7 +15,7 @@ The ACRYL terminal coding agent (`acryl-cli`) and the earlier ACRYL browser surf
 
 Everything else ACRYL is made of (the control plane, the harness runtime, how the coding capabilities compose per surface (`@acryldev/coding-capabilities`), the plugins, Blends) is a published `@acryldev/*` package on npm, pinned exactly in the two apps' `package.json`. This repository depends on those packages and on nothing in the [acryldev/acryl](https://github.com/acryldev/acryl) checkout.
 
-`acryl new`, `acryl share` and the other app-making commands are the `acryl` selector's (`npx acryl@latest new <name>`); the terminal agent prints that line when asked.
+`acryl new`, `acryl share` and the other app-making commands are the `acryl` selector's (`npx acryl@latest new <name>`, or `acryl new <name>` once installed with Homebrew); the terminal agent prints that line when asked.
 
 ## Develop
 

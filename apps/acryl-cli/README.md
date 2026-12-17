@@ -16,6 +16,14 @@ ACRYL is built to adapt to your workflow, not lock you into an agent. Extend it 
 npm install -g acryl
 ```
 
+Or with [Homebrew](https://brew.sh) on macOS or Linux:
+
+```bash
+brew install acryl
+```
+
+`brew upgrade acryl` updates it. [Homebrew formula](https://formulae.brew.sh/formula/acryl).
+
 ## Run
 
 ```bash
