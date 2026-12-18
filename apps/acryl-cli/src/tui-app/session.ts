@@ -12,6 +12,7 @@
 import { randomUUID } from 'node:crypto'
 import { execFile } from 'node:child_process'
 import type { Context } from '@deepseek-ai/cordis'
+import type { SessionEvent } from '@deepseek-ai/dsh-session'
 import { announceSelf, createAcrylSessionBridge, type AcrylSessionBridge, type AppInstance } from '@acryldev/harness-runtime'
 import {
   ACCOUNT_SIGN_IN_SERVICE,
@@ -232,6 +233,11 @@ interface TuiSession {
   dispose(preserveScreen: boolean): Promise<void>
 }
 
+/** The store a terminal session starts with: the durable log when resuming, nothing for a fresh session. */
+export function tuiStoreFor(resumeId: string | undefined, events: readonly SessionEvent[]): TuiStore {
+  return new TuiStore({ events: resumeId === undefined ? [] : events })
+}
+
 async function attachSession(host: DirectHost, resumeId: string | undefined): Promise<TuiSession> {
   const bridge = createAcrylSessionBridge(host.ctx, {
     profile: host.profile,
@@ -239,10 +245,11 @@ async function attachSession(host: DirectHost, resumeId: string | undefined): Pr
     attachment: 'owner',
     cwd: process.cwd(),
   })
-  const store = new TuiStore({ events: [] })
   let signal: (kind: 'exit' | 'clear') => void = () => {}
   const exitPromise = new Promise<'exit' | 'clear'>(resolve => { signal = resolve })
   const id = await bridge.open(resumeId)
+  // A resumed session opens on the durable log it already has; subscribeEvents below carries only the events after it.
+  const store = tuiStoreFor(resumeId, bridge.events(id))
 
   // Status follows the bridge's snapshots, which also change when the agent goes idle after a turn (no event is logged for that).
   void bridge.subscribe(id, next => { storeSetStatus(store, next) })
