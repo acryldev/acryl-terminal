@@ -65,7 +65,7 @@ jobs:
           rm -rf /tmp/acryl-cli-smoke && mkdir -p /tmp/acryl-cli-smoke
           ARCHIVE="release-artifacts/acryl-cli-${{ matrix.target }}.${{ matrix.ext }}"
           if [ "${{ matrix.target }}" = windows-x64 ]; then
-            7z x -y -bd -o/tmp/acryl-cli-smoke "$ARCHIVE" >/dev/null  # the Windows runner image has no unzip
+            7z x -y -bd "-o$(cygpath -w /tmp/acryl-cli-smoke)" "$ARCHIVE" >/dev/null  # the Windows runner image has no unzip
             CLI_WIN="$(cygpath -w /tmp/acryl-cli-smoke/acryl-cli-${{ matrix.target }}/bin/${{ matrix.cli }})"
             cmd //c "$CLI_WIN" --version
             (cd /tmp/acryl-cli-smoke && cmd //c "$CLI_WIN" tui --json)
