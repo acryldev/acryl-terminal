@@ -198,7 +198,7 @@ type Listener = () => void
 export class TuiStore {
   private state: TuiState
   private readonly listeners = new Set<Listener>()
-  private lastSeq: number
+  private lastSeq = 0
   // Not part of TuiState: mid-stream assembly state for the in-flight
   // attempt, rebuilt fresh on every `agent/assistant-stream` 'start' frame.
   // Session format v2 no longer persists per-token `assistant/chunk` events
@@ -218,10 +218,11 @@ export class TuiStore {
   // above but pruned as each call's result lands.
   private readonly pendingToolCallsMap = new Map<ToolCallId, { name: string; arguments: string }>()
 
-  constructor(initial: { events: readonly SessionEvent[] }) {
-    const lastSeq = initial.events.at(-1)?.seq ?? 0
-    this.lastSeq = lastSeq
-    for (const event of initial.events) {
+  private seedEvents(events: readonly SessionEvent[]): void {
+    this.lastSeq = events.at(-1)?.seq ?? 0
+    this.toolCalls.clear()
+    this.pendingToolCallsMap.clear()
+    for (const event of events) {
       if (event.type === 'tool/call') {
         const call = { name: event.data.name, arguments: event.data.arguments }
         this.toolCalls.set(event.data.callId, call)
@@ -230,6 +231,11 @@ export class TuiStore {
         this.pendingToolCallsMap.delete(event.data.message.source.callId)
       }
     }
+  }
+
+  constructor(initial: { events: readonly SessionEvent[] }) {
+    this.seedEvents(initial.events)
+    const lastSeq = this.lastSeq
     this.state = {
       events: initial.events,
       replayThrough: lastSeq,
@@ -260,6 +266,22 @@ export class TuiStore {
   subscribe = (listener: Listener): (() => void) => {
     this.listeners.add(listener)
     return () => this.listeners.delete(listener)
+  }
+
+  /**
+   * Replace the event list from a fresh durable read (T113: after the session was closed for a cloud move and reopened with the box's turns
+   * merged into the log). The transcript view is append-only by index, so the new list keeps the prefix it already showed and appends the tail.
+   */
+  reloadEvents(events: readonly SessionEvent[]): void {
+    this.seedEvents(events)
+    this.streamingAssembler = undefined
+    this.streamingKey = undefined
+    this.set({
+      events,
+      replayThrough: this.lastSeq,
+      streaming: undefined,
+      pendingToolCalls: this.pendingToolCallsSnapshot(),
+    })
   }
 
   /** Append one live session event, ignoring anything already seeded/seen. */

@@ -13,7 +13,7 @@ import { randomUUID } from 'node:crypto'
 import { execFile } from 'node:child_process'
 import type { Context } from '@deepseek-ai/cordis'
 import type { SessionEvent } from '@deepseek-ai/dsh-session'
-import { announceSelf, createAcrylSessionBridge, type AcrylSessionBridge, type AppInstance } from '@acryldev/harness-runtime'
+import { announceSelf, createAcrylSessionBridge, resolveAcrylHome, type AcrylSessionBridge, type AppInstance } from '@acryldev/harness-runtime'
 import {
   ACCOUNT_SIGN_IN_SERVICE,
   DEEPSEEK_ACCOUNT_FLOW_KEY,
@@ -35,6 +35,8 @@ import {
 import { startDirectHost, type DirectHost } from '../host/direct.js'
 import { expandDynamicCommands, setDynamicSlashCommands } from '../tui/commands.js'
 import { MarketOverlay } from '../tui/market/MarketOverlay.js'
+import { registerCloudCommand } from '../tui/cloud/CloudOverlay.ts'
+import type { CloudPersistence } from '../tui/cloud/CloudMove.ts'
 import type { MarketDesktopPlugins } from '@acryldev/cordis-plugin-market'
 import { TuiStore } from '../tui/store.js'
 import { mountTui, type TuiHandle } from '../tui/TuiApp.js'
@@ -1045,6 +1047,16 @@ export async function runAcrylTui(options: RunAcrylTuiOptions): Promise<AcrylTui
   // command list too, so a new terminal command works without restarting the TUI.
   const stopWatchingCommands = host.ctx.get('tuiCommands')?.subscribe(refreshDynamicCommands)
   let current: TuiSession | undefined
+  // /cloud (T113): the live mid-task move runs in this process because the TUI's bridge holds the DSH session handle.
+  const stopCloudCommand = registerCloudCommand(host.ctx.get('tuiCommands'), {
+    getSession: () => current === undefined ? undefined : { sessionId: current.id, bridge: current.bridge, store: current.store },
+    persistence: host.ctx.get('sessionPersistence') as unknown as CloudPersistence | undefined,
+    env: process.env,
+    platform: process.platform,
+    fetch: (url, init) => fetch(url, init),
+    cwd: process.cwd(),
+    home: resolveAcrylHome(process.env),
+  })
   let settled = false
 
   try {
@@ -1060,6 +1072,7 @@ export async function runAcrylTui(options: RunAcrylTuiOptions): Promise<AcrylTui
     const resumeHint = stripSessionIdPrefix(sessionId)
     // Restore the terminal before handing the resume hint back to the CLI.
     stopWatchingCommands?.()
+    stopCloudCommand()
     await current.dispose(false)
     announcement?.release()
     await host.dispose()
@@ -1076,6 +1089,7 @@ export async function runAcrylTui(options: RunAcrylTuiOptions): Promise<AcrylTui
     })
   } catch (error) {
     stopWatchingCommands?.()
+    stopCloudCommand()
     await current?.dispose(false).catch(() => {})
     announcement?.release()
     await host.dispose()

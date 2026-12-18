@@ -144,6 +144,7 @@
     "@acryldev/control": "0.3.0",
     "@acryldev/harness-runtime": "0.3.1",
     "@acryldev/plugin-context": "0.1.1",
+    "@acryldev/session-move": "0.3.3",
     "@acryldev/settings": "0.2.1",
     "@acryldev/system-prompt": "0.3.0",
     "@acryldev/ui-tui": "0.1.0",
