@@ -116,6 +116,13 @@ export class CloudOverlay implements Component {
           `${accent('Box id')} ${renderMiniTextField(this.boxField, true)}`,
           muted('enter start · esc close'),
         ].filter(line => line !== '')
+      case 'folder':
+        return [
+          header,
+          state.text,
+          '',
+          muted('enter move the conversation only · esc cancel'),
+        ]
       case 'working':
         return [header, muted(state.line), muted('please wait')]
       case 'keys':
@@ -174,6 +181,15 @@ export class CloudOverlay implements Component {
         this.boxField = next
         this.tui.requestRender()
       }
+      return
+    }
+    if (state.kind === 'folder') {
+      if (matchesKey(data, Key.escape)) {
+        this.finish()
+        this.close()
+        return
+      }
+      if (matchesKey(data, Key.enter)) void this.move.confirmBoxWithoutFolder()
       return
     }
     if (state.kind === 'working') return

@@ -4,8 +4,9 @@
  * library functions the CLI uses (prepare, key confirmation, newer-copy check, send session and project, watch, message, bring back) and
  * resume the local session on cancel, failure before send, or bring-back.
  */
+import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { AcrylSessionBridge } from '@acryldev/harness-runtime'
@@ -42,6 +43,7 @@ export interface CloudPersistence extends PersistenceLike {
 
 export type CloudMoveState =
   | { readonly kind: 'start'; readonly error?: string }
+  | { readonly kind: 'folder'; readonly boxId: string; readonly text: string }
   | { readonly kind: 'working'; readonly line: string }
   | { readonly kind: 'keys'; readonly findings: readonly KeyFinding[]; readonly text: string; readonly prompt: string }
   | {
@@ -92,6 +94,24 @@ const splitModel = (text: string): { provider: string; model: string } => {
   return slash < 0 ? { provider: text, model: text } : { provider: text.slice(0, slash), model: text.slice(slash + 1) }
 }
 
+/** Said before anything is sent when the session's project folder is not a git repository, so only the conversation moves. */
+export const NO_GIT_FOLDER_TEXT = "Your project folder isn't a git repository, so its files stay here; only the conversation moves"
+
+const isDirectory = (path: string): boolean => {
+  try {
+    return statSync(path).isDirectory()
+  } catch {
+    return false
+  }
+}
+
+const isGitRepository = (path: string): Promise<boolean> =>
+  new Promise((resolve) => {
+    const child = spawn('git', ['rev-parse', '--is-inside-work-tree'], { cwd: path, stdio: 'ignore' })
+    child.on('error', () => resolve(false))
+    child.on('close', (code) => resolve(code === 0))
+  })
+
 export class CloudMove {
   private current: CloudMoveState = { kind: 'start' }
   private token = ''
@@ -100,6 +120,7 @@ export class CloudMove {
   private workDir: string | undefined
   private prepared: Extract<Prepared, { ok: true }> | undefined
   private closed = false
+  private warnedNoFolder = false
   private watchAbort: AbortController | undefined
   private readonly folder: string
   private readonly deps: CloudMoveDeps
@@ -213,6 +234,24 @@ export class CloudMove {
       return
     }
     this.boxId = boxId
+    const cwd = await this.sessionCwd()
+    if (isDirectory(cwd) && !(await isGitRepository(cwd))) {
+      this.update({ kind: 'folder', boxId, text: NO_GIT_FOLDER_TEXT })
+      return
+    }
+    await this.beginMove()
+  }
+
+  /** Continue a move after the person saw that a non-git project folder stays here. */
+  async confirmBoxWithoutFolder(): Promise<void> {
+    if (this.current.kind !== 'folder') return
+    this.warnedNoFolder = true
+    await this.beginMove()
+  }
+
+  private async beginMove(): Promise<void> {
+    const persistence = this.deps.persistence
+    if (persistence === undefined) return
     this.update({ kind: 'working', line: 'Stopping the local session...' })
     try {
       await this.deps.bridge.close(this.deps.sessionId)
@@ -233,7 +272,7 @@ export class CloudMove {
     let prepared: Prepared
     try {
       const boxModel = splitModel(DEFAULT_BOX_MODEL)
-      prepared = await prepareMoveToBox(this.deps.persistence, this.deps.sessionId, { workDir: join(work, 'session'), model: { provider: boxModel.provider, modelId: boxModel.model } })
+      prepared = await prepareMoveToBox(persistence, this.deps.sessionId, { workDir: join(work, 'session'), model: { provider: boxModel.provider, modelId: boxModel.model } })
     } catch (error) {
       await this.fail(`The session could not be prepared: ${error instanceof Error ? error.message : String(error)}`)
       return
@@ -297,7 +336,7 @@ export class CloudMove {
       const workspace = await sendWorkspaceForMove(target, { thread: this.deps.sessionId, file: join(this.workDir ?? tmpdir(), 'workspace.bundle'), cwd: await this.sessionCwd() })
       if (workspace.kind === 'none') lines.push('No project folder was sent (the session has none that exists).')
       else if (workspace.kind === 'sent') lines.push(`Sent the project folder ${workspace.project}: commit ${workspace.commit.slice(0, 12)} on ${workspace.branch}.`)
-      else lines.push(workspace.message)
+      else if (!(this.warnedNoFolder && workspace.message.includes('not a git repository'))) lines.push(workspace.message)
     } catch (error) {
       lines.push(`The session moved, but the project folder could not be sent: ${error instanceof Error ? error.message : String(error)}`)
     }

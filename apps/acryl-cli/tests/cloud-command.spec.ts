@@ -1,10 +1,11 @@
+import { execFileSync } from 'node:child_process'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
 import { KEY_REMOVAL_PROMPT, keyRemovalText, type KeyFinding } from '@acryldev/session-move'
 import { afterEach, describe, expect, it } from 'vitest'
-import { CloudMove, type CloudPersistence, type CloudMoveState } from '../src/tui/cloud/CloudMove.ts'
+import { CloudMove, NO_GIT_FOLDER_TEXT, type CloudPersistence, type CloudMoveState } from '../src/tui/cloud/CloudMove.ts'
 import { registerCloudCommand } from '../src/tui/cloud/CloudOverlay.ts'
 import { TuiCommandsService } from '../src/tui/tui-commands-service.ts'
 
@@ -54,6 +55,7 @@ async function createMove(open: (access: string) => Promise<unknown>) {
   process.env.WEBBOXES_TOKEN = 'test-token'
   const home = await mkdtemp(join(tmpdir(), 'acryl-cloud-test-'))
   homes.push(home)
+  execFileSync('git', ['init', '-q'], { cwd: home })
   const fake = fakeBridge()
   const changes: CloudMoveState[] = []
   const move = new CloudMove({
@@ -126,6 +128,38 @@ describe('/cloud in the TUI (T113)', () => {
       lines: ['This session cannot move yet: 1 x a message from the person outside a turn'],
     })
     expect(fake.calls.open).toEqual(['session-1'])
+  })
+
+  it('says before sending that a project folder which is not a git repository stays here, and proceeds only after Enter', async () => {
+    process.env.WEBBOXES_TOKEN = 'test-token'
+    const home = await mkdtemp(join(tmpdir(), 'acryl-cloud-test-'))
+    homes.push(home)
+    const fake = fakeBridge()
+    const move = new CloudMove({
+      sessionId: 'session-1',
+      bridge: fake.bridge as never,
+      persistence: fakePersistence(async () => {
+        throw Object.assign(new Error('already owned'), { name: 'SessionAlreadyOwnedError' })
+      }),
+      env: process.env,
+      platform: process.platform,
+      fetch: (async () => new Response('{}')) as typeof fetch,
+      cwd: home,
+      home,
+      onChange: () => {},
+      onReattached: () => {},
+    })
+    await move.moveToBox('11111111-1111-4111-8111-111111111111')
+    expect(move.state).toEqual({
+      kind: 'folder',
+      boxId: '11111111-1111-4111-8111-111111111111',
+      text: "Your project folder isn't a git repository, so its files stay here; only the conversation moves",
+    })
+    expect(NO_GIT_FOLDER_TEXT).toBe("Your project folder isn't a git repository, so its files stay here; only the conversation moves")
+    expect(fake.calls.close).toBe(0)
+    await move.confirmBoxWithoutFolder()
+    expect(fake.calls.close).toBe(1)
+    expect(move.state).toMatchObject({ kind: 'closed', tone: 'error' })
   })
 
   it('cancel re-opens the local session after it was closed', async () => {
