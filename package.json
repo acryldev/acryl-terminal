@@ -1,6 +1,6 @@
 {
   "name": "acryl-terminal",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "private": true,
   "description": "ACRYL terminal coding agent (acryl-cli) and the earlier ACRYL browser surface (acryl-web), built on the published @acryldev building blocks",
   "license": "MIT",
