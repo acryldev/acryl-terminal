@@ -207,8 +207,8 @@ importers:
         specifier: 0.1.0
         version: 0.1.0(acedd740010b15833cacb76ce46a08fb)
       '@acryldev/harness-runtime':
-        specifier: 0.2.12
-        version: 0.2.12(48c1fd78f8d16abbc9abc2a8586a103b)
+        specifier: 0.3.1
+        version: 0.3.1(48c1fd78f8d16abbc9abc2a8586a103b)
       '@acryldev/plugin-context':
         specifier: 0.1.1
         version: 0.1.1(766109367292486c8d284d3fbf29510b)
@@ -1130,8 +1130,8 @@ importers:
         specifier: 0.3.0
         version: 0.3.0(@deepseek-ai/cordis@4.0.4)
       '@acryldev/harness-runtime':
-        specifier: 0.2.12
-        version: 0.2.12(48c1fd78f8d16abbc9abc2a8586a103b)
+        specifier: 0.3.1
+        version: 0.3.1(48c1fd78f8d16abbc9abc2a8586a103b)
       '@types/node':
         specifier: ^22.20.0
         version: 22.20.5
@@ -1170,6 +1170,11 @@ packages:
     engines: {node: ^22.19.0 || >=24.0.0}
     hasBin: true
 
+  '@acryldev/app-persistence@0.1.8':
+    resolution: {integrity: sha512-vbFD78KIxq3EFQ7Zwndbj8am2dF0E9Sa1vhS0M4iS/BWROgDg0hKTwvb6yYSa515G0xZBS7NsMVUl5QNarBaKw==}
+    engines: {node: ^22.19.0 || >=24.0.0}
+    hasBin: true
+
   '@acryldev/app-save@0.1.0':
     resolution: {integrity: sha512-YSv+ldSTlKJhj/jKQe5iBJPPuiUx32sv0jvGuRmGJcPVapZLnmh0bgFfsGYzKcQyuhrSUyfsHyyIfmMF9O+TuA==}
     engines: {node: ^22.19.0 || >=24.0.0}
@@ -1189,8 +1194,32 @@ packages:
     engines: {node: ^22.19.0 || >=24.0.0}
     hasBin: true
 
+  '@acryldev/blends-core@0.6.4':
+    resolution: {integrity: sha512-qYOuryxDZrKFMX9MLS4xFXRfqib/HSyIjHeZvvqDgrJ43LBIfCJ6pKgkFlliYPFqVjR2s3TwmXRS9suWmcb4jA==}
+    engines: {node: ^22.19.0 || >=24.0.0}
+    hasBin: true
+
   '@acryldev/blends@1.7.21':
     resolution: {integrity: sha512-kwTvo3yW3n7BtmjM9yi8SRLbL8cKr7TesxducwYUgTcGi+8hwGI+Ib6D1znITbtTeqtgw92dE2dB2B+XFyVAqQ==}
+    engines: {node: '>=22.19.0'}
+    hasBin: true
+    peerDependencies:
+      '@deepseek-ai/cordis': ^4.0.2
+      '@deepseek-ai/schemastery': ~3.18.4
+      react: '>=18'
+      ws: '>=8'
+    peerDependenciesMeta:
+      '@deepseek-ai/cordis':
+        optional: true
+      '@deepseek-ai/schemastery':
+        optional: true
+      react:
+        optional: true
+      ws:
+        optional: true
+
+  '@acryldev/blends@1.7.57':
+    resolution: {integrity: sha512-LXeS3TwPQsVNNx9YpxXJIKI4T44xsGMKanSaSa0ZtCG7pF1sDXSBE5D3tnpWG4f7UBy1xfNwzoMS77wpqFKloA==}
     engines: {node: '>=22.19.0'}
     hasBin: true
     peerDependencies:
@@ -1325,8 +1354,8 @@ packages:
     peerDependencies:
       '@deepseek-ai/cordis': ^4.0.4
 
-  '@acryldev/harness-runtime@0.2.12':
-    resolution: {integrity: sha512-jF8h1hZje89QvEEybYj6X+nZdXayeHTOQlCnG4yssQB5PRVEcbaKSmK/fP1Mh69spv7UuBKt8/aWEft9CL5wuQ==}
+  '@acryldev/harness-runtime@0.3.1':
+    resolution: {integrity: sha512-Sxm7Nwh4q++f2ve/JfUP5NsrosTVsbGyLyxqxQm1XlW22QwF8CvzvcQsvOUe1NhO5VDkn3qyi/QCHsiT1dOWQA==}
     peerDependencies:
       '@deepseek-ai/cordis': 4.0.4
 
@@ -1389,6 +1418,10 @@ packages:
 
   '@acryldev/plugin-hub-core@0.2.3':
     resolution: {integrity: sha512-sTmcQFYHQbg2o+5lGmi+YAdlI8TlbYt+uE1WNtggT2SGhmsoPFBAbcD4+RO9KgMaSQSHZjwdtvrFZigOAeGSSw==}
+    engines: {node: ^22.19.0 || >=24.0.0}
+
+  '@acryldev/plugin-hub-core@0.2.6':
+    resolution: {integrity: sha512-i1ZKWXEIz1xcYtyEQJENjrCtBzwptcq/psUIT3pHDuTsLi3U8JFHuOjBTbTNeD2Sdulx9fjzU4PdcaaCHI57ZQ==}
     engines: {node: ^22.19.0 || >=24.0.0}
 
   '@acryldev/plugin-hub@0.1.0':
@@ -1478,8 +1511,8 @@ packages:
       '@deepseek-ai/dsh-client-ui-slots': 0.2.0-rc.2
       '@deepseek-ai/dsh-client-ui-theme': 0.2.0-rc.2
 
-  '@acryldev/web@0.3.1':
-    resolution: {integrity: sha512-XWdkx3hcuNze/Dm2qI3+PMFnFbMQktDXG4pvXkahunmQXUojXPJ6uBWSySZAlsy7NaJddeOzkLY4/dooM61zlw==}
+  '@acryldev/web@0.3.2':
+    resolution: {integrity: sha512-6eUxAl11XRXWNrYDCAAkG5snL1vZZlKqxZ2F/gb5hrHK84gUUbLOjckUSxyOeMdDwNJUrzpRb0ZycHc2RyMxuw==}
     engines: {node: ^22.19.0 || >=24.0.0}
     peerDependencies:
       '@deepseek-ai/cordis': ^4.0.4
@@ -6251,6 +6284,10 @@ snapshots:
     dependencies:
       yaml: 2.9.0
 
+  '@acryldev/app-persistence@0.1.8':
+    dependencies:
+      yaml: 2.9.0
+
   '@acryldev/app-save@0.1.0':
     dependencies:
       '@acryldev/app-persistence': 0.1.2
@@ -6283,7 +6320,19 @@ snapshots:
       ajv: 8.20.0
       yaml: 2.9.0
 
+  '@acryldev/blends-core@0.6.4':
+    dependencies:
+      ajv: 8.20.0
+      yaml: 2.9.0
+
   '@acryldev/blends@1.7.21(@deepseek-ai/cordis@4.0.4)(@deepseek-ai/schemastery@3.18.5)(react@18.3.1)(ws@8.23.0)':
+    optionalDependencies:
+      '@deepseek-ai/cordis': 4.0.4(@deepseek-ai/cordis-plugin-include@1.0.9)(@deepseek-ai/cordis-plugin-loader@1.0.5)
+      '@deepseek-ai/schemastery': 3.18.5
+      react: 18.3.1
+      ws: 8.23.0
+
+  '@acryldev/blends@1.7.57(@deepseek-ai/cordis@4.0.4)(@deepseek-ai/schemastery@3.18.5)(react@18.3.1)(ws@8.23.0)':
     optionalDependencies:
       '@deepseek-ai/cordis': 4.0.4(@deepseek-ai/cordis-plugin-include@1.0.9)(@deepseek-ai/cordis-plugin-loader@1.0.5)
       '@deepseek-ai/schemastery': 3.18.5
@@ -6462,13 +6511,13 @@ snapshots:
       '@deepseek-ai/cordis': 4.0.4(@deepseek-ai/cordis-plugin-include@1.0.9)(@deepseek-ai/cordis-plugin-loader@1.0.5)
       adm-zip: 0.6.1
 
-  '@acryldev/harness-runtime@0.2.12(48c1fd78f8d16abbc9abc2a8586a103b)':
+  '@acryldev/harness-runtime@0.3.1(48c1fd78f8d16abbc9abc2a8586a103b)':
     dependencies:
-      '@acryldev/blends': 1.7.21(@deepseek-ai/cordis@4.0.4)(@deepseek-ai/schemastery@3.18.5)(react@18.3.1)(ws@8.23.0)
-      '@acryldev/blends-core': 0.6.0
-      '@acryldev/control': 0.3.0(@deepseek-ai/cordis@4.0.4)
-      '@acryldev/plugin-hub-core': 0.2.2
-      '@acryldev/web': 0.3.1(@deepseek-ai/cordis@4.0.4)(@deepseek-ai/dsh-host-webserver@0.2.0-rc.2(@deepseek-ai/cordis@4.0.4))
+      '@acryldev/blends': 1.7.57(@deepseek-ai/cordis@4.0.4)(@deepseek-ai/schemastery@3.18.5)(react@18.3.1)(ws@8.23.0)
+      '@acryldev/blends-core': 0.6.4
+      '@acryldev/control': 0.3.1(@deepseek-ai/cordis@4.0.4)
+      '@acryldev/plugin-hub-core': 0.2.6
+      '@acryldev/web': 0.3.2(@deepseek-ai/cordis@4.0.4)(@deepseek-ai/dsh-host-webserver@0.2.0-rc.2(@deepseek-ai/cordis@4.0.4))
       '@deepseek-ai/cordis': 4.0.4(@deepseek-ai/cordis-plugin-include@1.0.9)(@deepseek-ai/cordis-plugin-loader@1.0.5)
       '@deepseek-ai/cordis-plugin-group': 1.0.4(@deepseek-ai/cordis-plugin-loader@1.0.5)(@deepseek-ai/cordis@4.0.4)
       '@deepseek-ai/cordis-plugin-hmr': 1.0.19(@deepseek-ai/cordis-plugin-timer@1.1.6(@deepseek-ai/cordis@4.0.4))(@deepseek-ai/cordis@4.0.4)
@@ -6790,6 +6839,10 @@ snapshots:
     dependencies:
       '@acryldev/app-persistence': 0.1.4
 
+  '@acryldev/plugin-hub-core@0.2.6':
+    dependencies:
+      '@acryldev/app-persistence': 0.1.8
+
   '@acryldev/plugin-hub@0.1.0(977ef028665d93fc09d630987d1d9ed2)':
     dependencies:
       '@acryldev/plugin-hub-core': 0.2.2
@@ -6980,7 +7033,7 @@ snapshots:
       '@deepseek-ai/dsh-client-ui-theme': 0.2.0-rc.2(@deepseek-ai/cordis@4.0.4)
       yaml: 2.9.1
 
-  '@acryldev/web@0.3.1(@deepseek-ai/cordis@4.0.4)(@deepseek-ai/dsh-host-webserver@0.2.0-rc.2(@deepseek-ai/cordis@4.0.4))':
+  '@acryldev/web@0.3.2(@deepseek-ai/cordis@4.0.4)(@deepseek-ai/dsh-host-webserver@0.2.0-rc.2(@deepseek-ai/cordis@4.0.4))':
     dependencies:
       '@deepseek-ai/cordis': 4.0.4(@deepseek-ai/cordis-plugin-include@1.0.9)(@deepseek-ai/cordis-plugin-loader@1.0.5)
       '@deepseek-ai/dsh-host-webserver': 0.2.0-rc.2(@deepseek-ai/cordis@4.0.4)
